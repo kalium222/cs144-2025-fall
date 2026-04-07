@@ -1,6 +1,8 @@
+#include "address.hh"
 #include "socket.hh"
 
 #include <cstdlib>
+#include <format>
 #include <iostream>
 #include <span>
 #include <string>
@@ -9,8 +11,19 @@ using namespace std;
 
 void get_URL( const string& host, const string& path )
 {
-  cerr << "Function called: get_URL(" << host << ", " << path << ")\n";
-  cerr << "Warning: get_URL() has not been implemented yet.\n";
+  string buffer;
+  buffer.reserve( 1024 * 16 );
+  auto socket = TCPSocket();
+  socket.connect( Address( host, "http" ) );
+  socket.write( format( "GET {} HTTP/1.1\r\n"
+                        "Host: {}\r\n"
+                        "Connection: close\r\n\r\n",
+                        path,
+                        host ) );
+  while ( !socket.eof() ) {
+    socket.read( buffer );
+    cout << buffer;
+  }
 }
 
 int main( int argc, char* argv[] )

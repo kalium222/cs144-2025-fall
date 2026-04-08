@@ -27,11 +27,11 @@ protected:
   uint64_t capacity_;
   bool error_ {};
   bool closed_ {};
-  uint64_t size_ {0};
-  uint64_t bytes_pushed_ {0};
-  uint64_t bytes_popped_ {0};
+  uint64_t size_ { 0 };
+  uint64_t bytes_pushed_ { 0 };
+  uint64_t bytes_popped_ { 0 };
   std::queue<std::string> buffer_ {};
-  uint64_t peek_offset_ {0};
+  uint64_t peek_offset_ { 0 };
 };
 
 class Writer : public ByteStream

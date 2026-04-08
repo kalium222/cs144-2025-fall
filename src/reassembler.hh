@@ -1,6 +1,8 @@
 #pragma once
 
 #include "byte_stream.hh"
+#include <cstdint>
+#include <map>
 
 class Reassembler
 {
@@ -43,4 +45,5 @@ public:
 
 private:
   ByteStream output_;
+  std::map<uint64_t, std::string> cache_ {};
 };

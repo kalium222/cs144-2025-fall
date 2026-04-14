@@ -31,13 +31,15 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
   }
   cache_.emplace( first_index, std::move( data ) );
 
+  if ( is_last_substring )
+    get_last_substring_ = true;
+
   while ( !cache_.empty() && cache_.begin()->first <= writer().bytes_pushed() ) {
     const auto& p = cache_.begin();
     output_.writer().push( std::move( p->second.erase( 0, writer().bytes_pushed() - p->first ) ) );
     cache_.erase( cache_.begin() );
   }
-
-  if ( is_last_substring )
+  if ( get_last_substring_ && cache_.empty() )
     output_.writer().close();
 }
 

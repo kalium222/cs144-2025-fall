@@ -45,5 +45,6 @@ public:
 
 private:
   ByteStream output_;
+  bool get_last_substring_ {};
   std::map<uint64_t, std::string> cache_ {};
 };

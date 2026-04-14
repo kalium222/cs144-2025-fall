@@ -31,8 +31,9 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
   }
   cache_.emplace( first_index, std::move( data ) );
 
-  while ( !cache_.empty() && cache_.begin()->first == writer().bytes_pushed() ) {
-    output_.writer().push( std::move( cache_.begin()->second ) );
+  while ( !cache_.empty() && cache_.begin()->first <= writer().bytes_pushed() ) {
+    const auto& p = cache_.begin();
+    output_.writer().push( std::move( p->second.erase( 0, writer().bytes_pushed() - p->first ) ) );
     cache_.erase( cache_.begin() );
   }
 

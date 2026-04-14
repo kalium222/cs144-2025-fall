@@ -13,6 +13,7 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
     auto max_len = capacity_end - first_index;
     if ( max_len < data.size() ) {
       data.resize( max_len );
+      is_last_substring = false;
     }
   }
   if ( first_index < ack ) {
@@ -25,7 +26,7 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
     }
   }
   if ( cache_.contains( first_index ) ) {
-    // TODO: how?
+    // NOTE: assume there is no dup
     return;
   }
   cache_.emplace( first_index, std::move( data ) );

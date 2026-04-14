@@ -15,7 +15,7 @@ void Writer::push( string data )
   }
   size_ += data.size();
   bytes_pushed_ += data.size();
-  buffer_.push( data );
+  buffer_.emplace( std::move( data ) );
 }
 
 void Writer::close()

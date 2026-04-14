@@ -5,17 +5,34 @@ using namespace std;
 
 void Reassembler::insert( uint64_t first_index, string data, bool is_last_substring )
 {
+  auto ack = writer().bytes_pushed();
+  auto capacity_end = ack + writer().available_capacity();
+  if ( first_index >= capacity_end ) {
+    return;
+  } else {
+    auto max_len = capacity_end - first_index;
+    if ( max_len < data.size() ) {
+      data.resize( max_len );
+    }
+  }
+  if ( first_index < ack ) {
+    auto overlap = ack - first_index;
+    if ( overlap >= data.size() )
+      return;
+    else {
+      data.erase( 0, overlap );
+      first_index = ack;
+    }
+  }
   if ( cache_.contains( first_index ) ) {
     // TODO: how?
     return;
   }
   cache_.emplace( first_index, std::move( data ) );
 
-  auto ack = writer().bytes_pushed();
-  while ( !cache_.empty() && cache_.begin()->first == ack ) {
+  while ( !cache_.empty() && cache_.begin()->first == writer().bytes_pushed() ) {
     output_.writer().push( std::move( cache_.begin()->second ) );
     cache_.erase( cache_.begin() );
-    ack++;
   }
 
   if ( is_last_substring )

@@ -20,37 +20,31 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
   data = data.substr( data_head - first_index, data_end - data_head );
 
   // NOTE: merge
-  // NOTE: merge behind
-  auto behind = cache_.lower_bound( data_head );
-  if ( behind != cache_.end() && behind->first < data_end ) {
-    if ( behind->first + behind->second.size() > data_end ) {
-      data.append( behind->second, data_end - behind->first );
-    }
-    cache_.erase( behind );
-  }
-  // NOTE: merge front
-  auto front = cache_.upper_bound( data_head );
-  if ( !cache_.empty() && front != cache_.begin() ) {
-    front--;
-    uint64_t front_end = front->first + front->second.size();
-    if ( front_end <= data_head ) {
-      cache_.emplace( data_head, std::move( data ) );
-    } else if ( front_end < data_end ) {
-      front->second.append( data, front_end - data_head );
-      // TODO: then dont emplace anything
-    } else {
+  auto it = cache_.lower_bound( data_head );
+  if ( it != cache_.begin() )
+    it--;
+  while ( it != cache_.end() && it->first <= data_end ) {
+    uint64_t it_head = it->first;
+    uint64_t it_end = it_head + it->second.size();
+    if ( it_head < data_head && it_end <= data_end ) {
+      data = it->second.substr( 0, data_head - it_head ).append( data );
+      data_head = it_head;
+    } else if ( it_head >= data_head && it_end > data_end ) {
+      data = data.append( it->second.substr( data_end - it_head ) );
+    } else if ( it_head < data_head && it_end > data_end ) {
       return;
     }
-  } else {
-    cache_.emplace( data_head, std::move( data ) );
+    it = cache_.erase( it );
   }
+
+  cache_.emplace( data_head, std::move( data ) );
 
   if ( is_last_substring )
     get_last_substring_ = true;
 
-  while ( !cache_.empty() && cache_.begin()->first <= writer().bytes_pushed() ) {
+  while ( !cache_.empty() && cache_.begin()->first == writer().bytes_pushed() ) {
     const auto& p = cache_.begin();
-    output_.writer().push( std::move( p->second.erase( 0, writer().bytes_pushed() - p->first ) ) );
+    output_.writer().push( std::move( p->second ) );
     cache_.erase( cache_.begin() );
   }
   if ( get_last_substring_ && cache_.empty() )

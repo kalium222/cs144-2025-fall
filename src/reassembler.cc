@@ -7,29 +7,23 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
 {
   auto ack = writer().bytes_pushed();
   auto capacity_end = ack + writer().available_capacity();
-  if ( first_index >= capacity_end ) {
+
+  // NOTE: cut the data into the range
+  auto data_head = first_index;
+  auto data_end = first_index + data.size();
+  if ( data_end > capacity_end )
+    is_last_substring = false;
+  data_head = max( first_index, ack );
+  data_end = min( data_end, capacity_end );
+  if ( data_head > data_end )
     return;
-  } else {
-    auto max_len = capacity_end - first_index;
-    if ( max_len < data.size() ) {
-      data.resize( max_len );
-      is_last_substring = false;
-    }
-  }
-  if ( first_index < ack ) {
-    auto overlap = ack - first_index;
-    if ( overlap >= data.size() )
-      return;
-    else {
-      data.erase( 0, overlap );
-      first_index = ack;
-    }
-  }
-  if ( cache_.contains( first_index ) ) {
-    // NOTE: assume there is no dup
+  data = data.substr( data_head - first_index, data_end - data_head );
+
+  // TODO: merge
+  if ( cache_.contains( data_head ) ) {
     return;
   }
-  cache_.emplace( first_index, std::move( data ) );
+  cache_.emplace( data_head, std::move( data ) );
 
   if ( is_last_substring )
     get_last_substring_ = true;

@@ -20,9 +20,13 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
   data = data.substr( data_head - first_index, data_end - data_head );
 
   // NOTE: merge
+  // NOTE: find the least entry that overlap with [data_head, data_end)
   auto it = cache_.lower_bound( data_head );
-  if ( it != cache_.begin() )
+  if ( it != cache_.begin() ) {
     it--;
+    if ( it->first + it->second.size() <= data_head )
+      it++;
+  }
   while ( it != cache_.end() && it->first <= data_end ) {
     uint64_t it_head = it->first;
     uint64_t it_end = it_head + it->second.size();

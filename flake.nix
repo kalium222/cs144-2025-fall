@@ -18,7 +18,8 @@
           pkgconf
         ];
         shellHook = ''
-          command -v zsh > /dev/null 2>&1 && exec zsh
+          command -v zsh > /dev/null 2>&1 && export SHELL=`command -v zsh`
+          exec zsh
         '';
       };
     };
